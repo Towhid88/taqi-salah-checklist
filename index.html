@@ -6,7 +6,14 @@
 <title>My Salah Garden</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topbar"><a class="brand" href="#home"><span class="brand-mark">🌷</span><span>My <b>Salah Garden</b><small>Little steps, lovely days</small></span></a><button class="icon-btn" id="backupBtn" title="Save a backup" aria-label="Save a backup">⬇️</button></header>
+<header class="topbar">
+  <a class="brand" href="#home"><span class="brand-mark">🌷</span><span>My <b>Salah Garden</b><small>Little steps, lovely days</small></span></a>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span id="userLabel" class="muted tiny"></span>
+    <button class="secondary-btn" id="googleAuthBtn" type="button" style="padding:6px 12px;font-size:0.85rem;">Sign in with Google</button>
+    <button class="icon-btn" id="backupBtn" title="Save a backup" aria-label="Save a backup">⬇️</button>
+  </div>
+</header>
 <main>
 <section class="welcome"><div><p class="eyebrow">MY HAPPY LITTLE JOURNAL</p><h1>Assalamu Alaikum, sunshine! <span>🦋</span></h1><p class="muted">Let's make today bloom, one little step at a time.</p></div><div class="mascot" aria-hidden="true">🧕🏻🌸</div></section>
 <section class="date-panel"><div><label for="dayPicker">Choose a day</label><input type="date" id="dayPicker"></div><button class="today-btn" id="todayBtn">Today</button><span id="dateCaption" class="date-caption"></span></section>
