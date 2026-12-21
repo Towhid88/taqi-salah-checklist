@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#aaa4ef"><meta name="description" content="A gentle daily Salah and little goals journal.">
+<title>My Salah Garden</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#home"><span class="brand-mark">🌷</span><span>My <b>Salah Garden</b><small>Little steps, lovely days</small></span></a><button class="icon-btn" id="backupBtn" title="Save a backup" aria-label="Save a backup">⬇️</button></header>
+<main>
+<section class="welcome"><div><p class="eyebrow">MY HAPPY LITTLE JOURNAL</p><h1>Assalamu Alaikum, sunshine! <span>🦋</span></h1><p class="muted">Let's make today bloom, one little step at a time.</p></div><div class="mascot" aria-hidden="true">🧕🏻🌸</div></section>
+<section class="date-panel"><div><label for="dayPicker">Choose a day</label><input type="date" id="dayPicker"></div><button class="today-btn" id="todayBtn">Today</button><span id="dateCaption" class="date-caption"></span></section>
+<section class="progress-card"><div class="progress-head"><div><span class="eyebrow light">TODAY'S PRAYER BLOSSOMS</span><h2><span id="prayerCount">0</span><small> / 5 prayers</small></h2></div><div class="ring" id="prayerRing"><span id="prayerPercent">0%</span></div></div><div class="progress-track"><div id="prayerBar"></div></div><p id="prayerMessage" class="progress-foot">Every little effort matters. 💜</p></section>
+<section class="section-block"><div class="section-heading"><div><span class="eyebrow">FIVE BEAUTIFUL MOMENTS</span><h2>My Salah 🌙</h2></div></div><div id="prayerCards" class="prayer-list"></div></section>
+<section class="section-block tasks-section"><div class="section-heading"><div><span class="eyebrow">MY LITTLE DAILY GOALS</span><h2>Today's checklist ✨</h2><p class="muted tiny">Tick each one when you've done it. You can do it!</p></div><div class="task-score" id="taskScore">0/5</div></div><div class="task-progress"><div id="taskBar"></div></div><div id="taskList" class="task-list"></div><button class="add-task-btn" id="addTaskBtn">＋ Add a new task</button></section>
+<section class="section-block little-garden-section">
+<div class="section-heading"><div><span class="eyebrow">A GARDEN JUST FOR ME</span><h2>My Little Garden 🌷</h2><p class="muted tiny">Every prayer and little goal helps a flower bloom.</p></div><div class="garden-count" id="gardenCount">0/10 🌸</div></div>
+<div class="garden-card"><div class="garden-sky">☁️　　　　🦋　　　　☁️</div><div class="flower-grid" id="flowerGrid" aria-live="polite"></div><div class="garden-ground">🌱 🌿 🌱 🌿 🌱 🌿 🌱 🌿 🌱</div></div>
+<p class="garden-kindness">Some flowers may look sleepy when a prayer or task hasn't been recorded. They never disappear. Tomorrow is a fresh new day, and every flower can bloom again. 💜</p>
+</section>
+<section class="garden-note"><div class="garden-art">🌼🦋🌷</div><div><b>Your garden grows with every good effort!</b><p>No need to be perfect. Just keep learning, trying and growing. Alhamdulillah. 💜</p></div></section>
+<section class="section-block history-section"><div class="section-heading"><div><span class="eyebrow">LOOK BACK WITH A SMILE</span><h2>Monthly report 📚</h2></div></div><div class="month-export"><label for="reportMonth">Choose month</label><input type="month" id="reportMonth"><button class="primary-btn" id="docBtn">Download Word file</button><button class="secondary-btn" id="pdfBtn">Print / Save PDF</button></div><p class="muted tiny">Your report includes Salah records and daily checklist progress. PDF opens the print window—choose “Save as PDF”.</p></section>
+</main>
+<nav class="bottom-nav"><a class="nav-link active" href="#top">🌸<small>My day</small></a><button class="nav-link" id="historyBtn">📖<small>History</small></button><button class="nav-link" id="backupNavBtn">💾<small>Backup</small></button></nav>
+<div class="modal-backdrop" id="prayerModal"><section class="modal"><div class="modal-head"><div><span class="eyebrow">A LITTLE PRAYER MEMORY</span><h2 id="prayerModalTitle">Record a prayer 🌷</h2></div><button class="close-btn" data-close="prayerModal">×</button></div><form id="prayerForm"><input type="hidden" id="prayerName"><label>What time did you pray?<input type="time" id="prayerTime" required></label><p class="muted tiny" id="prayerDateHint"></p><div class="modal-actions"><button type="button" class="secondary-btn" data-close="prayerModal">Cancel</button><button type="submit" class="primary-btn">Save prayer 💜</button></div></form></section></div>
+<div class="modal-backdrop" id="taskModal"><section class="modal"><div class="modal-head"><div><span class="eyebrow">A NEW LITTLE GOAL</span><h2>Add a task 🌈</h2></div><button class="close-btn" data-close="taskModal">×</button></div><form id="taskForm"><label>Task name<input id="newTaskName" maxlength="60" placeholder="e.g. Practise drawing" required></label><label>How long? (optional)<input id="newTaskDuration" maxlength="30" placeholder="e.g. 15 minutes"></label><div class="modal-actions"><button type="button" class="secondary-btn" data-close="taskModal">Cancel</button><button type="submit" class="primary-btn">Add task ✨</button></div></form></section></div>
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body></html>
