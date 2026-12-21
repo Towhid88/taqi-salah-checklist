@@ -1,6 +1,4 @@
-```javascript
 const CACHE = 'salah-garden-v6-firebase';
-
 const FILES = [
   './',
   './index.html',
@@ -45,4 +43,3 @@ self.addEventListener('fetch', event => {
     }).catch(() => caches.match('./index.html')))
   );
 });
-```
