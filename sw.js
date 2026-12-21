@@ -1,4 +1,5 @@
-const CACHE = 'salah-garden-v6-firebase';
+const CACHE = 'salah-garden-v6-1-firebase';
+
 const FILES = [
   './',
   './index.html',
@@ -15,31 +16,65 @@ const FILES = [
   './icon.svg'
 ];
 
+// INSTALL
 self.addEventListener('install', event => {
   self.skipWaiting();
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
+
+  event.waitUntil(
+    caches.open(CACHE).then(cache => cache.addAll(FILES))
+  );
 });
 
+// ACTIVATE
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+      .then(keys =>
+        Promise.all(
+          keys
+            .filter(key => key !== CACHE)
+            .map(key => caches.delete(key))
+        )
+      )
       .then(() => self.clients.claim())
   );
 });
 
+// FETCH
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
-  // Let Firebase and Google Auth network requests bypass the service worker
   const url = new URL(event.request.url);
-  if (url.origin !== location.origin) return;
 
+  // Firebase and external requests bypass the cache.
+  if (url.origin !== self.location.origin) return;
+
+  // Handle page navigation separately.
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).catch(() =>
+        caches.match('./index.html')
+      )
+    );
+    return;
+  }
+
+  // Static assets: cache first, then network.
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
-      const copy = response.clone();
-      caches.open(CACHE).then(cache => cache.put(event.request, copy));
-      return response;
-    }).catch(() => caches.match('./index.html')))
+    caches.match(event.request).then(cached => {
+      if (cached) return cached;
+
+      return fetch(event.request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+
+          caches.open(CACHE).then(cache =>
+            cache.put(event.request, copy)
+          );
+        }
+
+        return response;
+      });
+    })
   );
 });
