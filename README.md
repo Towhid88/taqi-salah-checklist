@@ -1,6 +1,6 @@
 # My Little Salah Garden — Modular Version 5
 
-A child-friendly, offline-first Salah and daily goals journal. It runs as a static website: no paid API, server, account, database, or subscription is required.
+A child-friendly Salah and daily goals journal that runs as a static website. Google sign-in is available for cloud sync.
 
 ## Project structure
 
@@ -30,7 +30,8 @@ salah-journal/
 - Each feature module has one main responsibility. For example, garden changes belong in `js/garden.js`; report changes belong in `js/reports.js`.
 - `js/storage.js` is the only module that reads/writes the main saved state in localStorage.
 - Shared constants belong in `js/config.js`; shared helper functions belong in `js/utils.js`.
-- Keep the module script in `index.html` as `<script type="module" src="app.js"></script>`.
+- The deployed page loads `journal-v9.js`, a generated bundle of the source modules. After editing the modules or `app.js`, run `node scripts/build.mjs` and update the bundle filename and cache version for a release.
+- The journal can also open directly from `index.html`. Google sign-in and offline installation require a hosted site.
 
 ## Deploy free
 
@@ -49,8 +50,10 @@ The app uses JavaScript ES modules, so run it through Netlify, GitHub Pages, or 
 ## Features
 
 - Record and edit prayers for today or any selected past date.
-- One-tap DONE flow opens with the current time already filled in; adjust it if needed.
-- Daily checklist with five starter goals and custom tasks.
+- Tap Done to record a prayer time. Tap Undo to remove the record, or Edit time to correct it.
+- Daily checklist with five starter goals and custom tasks. Every task can be removed with ×, and checkboxes can be unchecked.
+- Weekly Bloom badges for completing all five prayers and every task on each day of a Monday–Sunday week. At least one task is required per day. Badges update if a record is undone.
+- Changes to recurring tasks preserve the checklists of other recorded days.
 - My Little Garden: completed prayers and tasks bloom; unrecorded items look sleepy. Flowers do not disappear.
 - Monthly Word-compatible `.doc` report and print-to-PDF report.
 - Downloadable JSON backup.
@@ -59,7 +62,7 @@ The app uses JavaScript ES modules, so run it through Netlify, GitHub Pages, or 
 
 ## Privacy and data
 
-All records stay in the browser on the device where they are entered. There is no cloud sync. Clearing browser data may erase records, so download a JSON backup regularly. Use the same browser and website address to access the same local data.
+Records are stored in the browser. If you sign in with Google, the app also syncs your journal to Firebase. Clearing browser data may erase local records, so download a JSON backup regularly. Use the same browser and website address to access the same local data.
 
 ## Updating the app
 

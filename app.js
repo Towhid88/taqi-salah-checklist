@@ -1,42 +1,22 @@
 import {localDate,fmtDate,toast,closeModal} from './js/utils.js';
 import {loadState,saveState,downloadBackup} from './js/storage.js';
-import {renderPrayers,openPrayerModal,savePrayer} from './js/prayers.js';
-import {renderTasks,updateTaskCheck,addTask} from './js/checklist.js';
+import {renderPrayers,openPrayerModal,savePrayer,findPrayer,undoPrayer} from './js/prayers.js';
+import {renderTasks,updateTaskCheck,addTask,removeTask} from './js/checklist.js';
 import {renderGarden} from './js/garden.js';
+import {renderBadges} from './js/badges.js';
 import {bindReportActions} from './js/reports.js';
-
-// Firebase SDK imports (browser CDN modules)
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
-import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
-import {getFirestore,doc,setDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
-
-const firebaseConfig = {
-  apiKey: "AIzaSyC7GNtJui6hfjeZPfvpw93PMA9iHw3Es30",
-  authDomain: "taqi-salah-checklist.firebaseapp.com",
-  projectId: "taqi-salah-checklist",
-  storageBucket: "taqi-salah-checklist.firebasestorage.app",
-  messagingSenderId: "13518801942",
-  appId: "1:13518801942:web:335fd3c500e8400d947937"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const provider = new GoogleAuthProvider();
 
 // Application state and selected day live here. Feature modules receive these as arguments.
 const state = loadState();
 let selectedDate = localDate(new Date());
 let currentUser = null;
 let unsubscribeSync = null;
+let cloud = null;
 
 const persist = () => {
   saveState(state);
-  if (currentUser) {
-    setDoc(doc(db, 'users', currentUser.uid), {
-      state: JSON.parse(JSON.stringify(state)),
-      updatedAt: Date.now()
-    }).catch(err => console.warn('Cloud sync error:', err));
+  if (currentUser && cloud) {
+    cloud.write(currentUser.uid,state).catch(err => console.warn('Cloud sync error:', err));
   }
 };
 
@@ -46,25 +26,46 @@ function render() {
   renderPrayers(state, selectedDate);
   renderTasks(state, selectedDate, handleTaskChange, handleTaskRemove);
   renderGarden(state, selectedDate);
+  renderBadges(state, selectedDate);
 }
 
-function bindAuth() {
+async function bindAuth() {
   const authBtn = document.getElementById('googleAuthBtn');
   const userLabel = document.getElementById('userLabel');
   if (!authBtn) return;
+  if (location.protocol === 'file:') {
+    authBtn.disabled = true;
+    authBtn.textContent = 'Google sign-in needs hosted app';
+    return;
+  }
 
+  authBtn.disabled = true;
+  authBtn.textContent = 'Loading sign-in…';
+  try {
+    const {connectCloud}=await import('./js/cloud.js');
+    cloud=connectCloud();
+  } catch (error) {
+    console.warn('Google sign-in could not load. Local journal remains available.',error);
+    authBtn.disabled = false;
+    authBtn.textContent = 'Retry Google sign-in';
+    authBtn.onclick = ()=>location.reload();
+    return;
+  }
+  authBtn.disabled = false;
+  authBtn.textContent = 'Sign in with Google';
   authBtn.onclick = () => {
     if (currentUser) {
-      signOut(auth).then(() => toast('Signed out. Local mode active.'));
+      cloud.signOut().then(() => toast('Signed out. Local mode active.'))
+        .catch(() => toast('Could not sign out.'));
     } else {
-      signInWithPopup(auth, provider).catch(err => {
+      cloud.signIn().catch(err => {
         console.error(err);
         toast('Could not sign in with Google.');
       });
     }
   };
 
-  onAuthStateChanged(auth, user => {
+  cloud.onUser(user => {
     currentUser = user;
     if (unsubscribeSync) {
       unsubscribeSync();
@@ -74,10 +75,8 @@ function bindAuth() {
     if (user) {
       authBtn.textContent = 'Sign out';
       if (userLabel) userLabel.textContent = user.displayName || user.email;
-      const userDocRef = doc(db, 'users', user.uid);
-
       // Listen for real-time updates from other devices
-      unsubscribeSync = onSnapshot(userDocRef, snapshot => {
+      unsubscribeSync = cloud.watch(user.uid, snapshot => {
         if (snapshot.exists()) {
           const cloudState = snapshot.data().state;
           if (cloudState) {
@@ -90,7 +89,7 @@ function bindAuth() {
           // First time signing in: upload existing local data to cloud
           persist();
         }
-      });
+      }, error=>console.warn('Cloud sync unavailable:',error));
       toast('Synced with Google! ☁️');
     } else {
       authBtn.textContent = 'Sign in with Google';
@@ -102,22 +101,35 @@ function bindAuth() {
 function handleTaskChange(id, checked) {
   updateTaskCheck(state, selectedDate, id, checked);
   persist();
-  renderTasks(state, selectedDate, handleTaskChange, handleTaskRemove);
-  renderGarden(state, selectedDate);
+  render();
   if (checked) toast('Lovely work! 🌷');
 }
 
 function handleTaskRemove(id) {
   if (!confirm('Remove this task from your checklist?')) return;
-  state.tasks = state.tasks.filter(task => task.id !== id);
+  removeTask(state, selectedDate, id);
   persist();
   render();
 }
 
 function bindPrayerActions() {
   document.getElementById('prayerCards').addEventListener('click', event => {
+    const edit = event.target.closest('[data-edit-prayer]');
+    if (edit) {
+      openPrayerModal(state, selectedDate, edit.dataset.editPrayer);
+      return;
+    }
     const button = event.target.closest('[data-prayer]');
-    if (button) openPrayerModal(state, selectedDate, button.dataset.prayer);
+    if (!button) return;
+    const name = button.dataset.prayer;
+    if (findPrayer(state, selectedDate, name)) {
+      undoPrayer(state, selectedDate, name);
+      persist();
+      render();
+      toast(name + ' marked undone.');
+    } else {
+      openPrayerModal(state, selectedDate, name);
+    }
   });
   document.getElementById('prayerForm').onsubmit = event => {
     event.preventDefault();
@@ -141,7 +153,7 @@ function bindChecklistActions() {
     const name = document.getElementById('newTaskName').value.trim();
     const duration = document.getElementById('newTaskDuration').value.trim();
     if (!name) return;
-    addTask(state, name, duration);
+    addTask(state, selectedDate, name, duration);
     persist();
     closeModal('taskModal');
     render();

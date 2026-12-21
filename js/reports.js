@@ -1,12 +1,14 @@
 import {PRAYERS} from './config.js';
 import {fmtDate,fmtTime,escapeHtml,localDate,toast} from './utils.js';
+import {tasksForDate} from './checklist.js';
 export function monthData(state,month) {
   const [year,monthNumber]=month.split('-').map(Number),days=new Date(year,monthNumber,0).getDate(),prayers=state.prayers.filter(p=>p.date.startsWith(month)),rows=[];
   for(let day=1;day<=days;day++) {
     const date=`${year}-${String(monthNumber).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
     const dayPrayers=PRAYERS.map(([name])=>prayers.find(p=>p.date===date&&p.name===name));
     const checks=state.checks[date]||{};
-    rows.push({date,dayPrayers,doneTasks:state.tasks.filter(t=>checks[t.id]).length,totalTasks:state.tasks.length,completedTasks:state.tasks.filter(t=>checks[t.id]).map(t=>t.name)});
+    const tasks=tasksForDate(state,date);
+    rows.push({date,dayPrayers,doneTasks:tasks.filter(t=>checks[t.id]).length,totalTasks:tasks.length,completedTasks:tasks.filter(t=>checks[t.id]).map(t=>t.name)});
   }
   return {rows};
 }

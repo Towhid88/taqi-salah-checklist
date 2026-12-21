@@ -1,10 +1,11 @@
 import {PRAYERS} from './config.js';
 import {escapeHtml} from './utils.js';
 import {findPrayer} from './prayers.js';
+import {tasksForDate} from './checklist.js';
 export function renderGarden(state,date) {
   const prayerFlowers=PRAYERS.map(([name])=>({label:name,done:!!findPrayer(state,date,name)}));
   const checks=state.checks[date]||{};
-  const taskFlowers=state.tasks.map(task=>({label:task.name,done:!!checks[task.id]}));
+  const taskFlowers=tasksForDate(state,date).map(task=>({label:task.name,done:!!checks[task.id]}));
   const flowers=[...prayerFlowers,...taskFlowers], bloomed=flowers.filter(f=>f.done).length;
   const count=document.getElementById('gardenCount'),grid=document.getElementById('flowerGrid');
   if(!count||!grid)return;

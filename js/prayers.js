@@ -10,7 +10,9 @@ export function renderPrayers(state,date) {
   document.getElementById('prayerMessage').textContent=done===5?'All five are recorded. Alhamdulillah! 🌸':done===0?'Every little effort matters. Start whenever you are ready. 💜':`${5-done} more ${5-done===1?'prayer':'prayers'} to record. You're doing lovely!`;
   document.getElementById('prayerCards').innerHTML=PRAYERS.map(([name,icon])=>{
     const prayer=findPrayer(state,date,name);
-    return `<article class="prayer-card"><div class="prayer-icon">${icon}</div><div class="prayer-info"><b>${name}</b><small class="${prayer?'done-time':''}">${prayer?'Prayed at '+fmtTime(prayer.time):'Not recorded yet'}</small></div><button class="done-btn ${prayer?'done':''}" data-prayer="${name}">${prayer?'✓ Done':'✓ DONE'}</button></article>`;
+    return `<article class="prayer-card"><div class="prayer-icon">${icon}</div><div class="prayer-info"><b>${name}</b><small class="${prayer?'done-time':''}">${prayer?'Prayed at '+fmtTime(prayer.time):'Not recorded yet'}</small></div>
+      <div class="prayer-actions"><button class="done-btn ${prayer?'done':''}" data-prayer="${name}" aria-pressed="${!!prayer}">${prayer?'✓ Undo':'✓ Done'}</button>
+      ${prayer?`<button class="edit-prayer" data-edit-prayer="${name}" aria-label="Edit ${name} time">Edit time</button>`:''}</div></article>`;
   }).join('');
 }
 export function openPrayerModal(state,date,name) {
@@ -24,4 +26,7 @@ export function openPrayerModal(state,date,name) {
 export function savePrayer(state,date,name,time) {
   state.prayers=state.prayers.filter(p=>!(p.date===date&&p.name===name));
   state.prayers.push({id:uid(),date,name,time});
+}
+export function undoPrayer(state,date,name) {
+  state.prayers=state.prayers.filter(prayer=>!(prayer.date===date&&prayer.name===name));
 }

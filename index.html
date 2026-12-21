@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#aaa4ef"><meta name="description" content="A gentle daily Salah and little goals journal.">
-<title>My Salah Garden</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+<title>My Salah Garden</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+<script>
+  if (location.protocol !== 'file:') {
+    const manifest=document.createElement('link');
+    manifest.rel='manifest';
+    manifest.href='manifest.webmanifest';
+    document.head.appendChild(manifest);
+  }
+</script>
 </head>
 <body>
 <header class="topbar">
@@ -15,11 +23,22 @@
   </div>
 </header>
 <main>
+<div id="startupNotice" class="startup-notice" role="alert" hidden>
+  The journal could not finish loading. Please reload the page.
+  <button type="button" id="reloadJournal">Reload</button>
+</div>
 <section class="welcome"><div><p class="eyebrow">MY HAPPY LITTLE JOURNAL</p><h1>Assalamu Alaikum, sunshine! <span>🦋</span></h1><p class="muted">Let's make today bloom, one little step at a time.</p></div><div class="mascot" aria-hidden="true">🧕🏻🌸</div></section>
 <section class="date-panel"><div><label for="dayPicker">Choose a day</label><input type="date" id="dayPicker"></div><button class="today-btn" id="todayBtn">Today</button><span id="dateCaption" class="date-caption"></span></section>
 <section class="progress-card"><div class="progress-head"><div><span class="eyebrow light">TODAY'S PRAYER BLOSSOMS</span><h2><span id="prayerCount">0</span><small> / 5 prayers</small></h2></div><div class="ring" id="prayerRing"><span id="prayerPercent">0%</span></div></div><div class="progress-track"><div id="prayerBar"></div></div><p id="prayerMessage" class="progress-foot">Every little effort matters. 💜</p></section>
 <section class="section-block"><div class="section-heading"><div><span class="eyebrow">FIVE BEAUTIFUL MOMENTS</span><h2>My Salah 🌙</h2></div></div><div id="prayerCards" class="prayer-list"></div></section>
 <section class="section-block tasks-section"><div class="section-heading"><div><span class="eyebrow">MY LITTLE DAILY GOALS</span><h2>Today's checklist ✨</h2><p class="muted tiny">Tick each one when you've done it. You can do it!</p></div><div class="task-score" id="taskScore">0/5</div></div><div class="task-progress"><div id="taskBar"></div></div><div id="taskList" class="task-list"></div><button class="add-task-btn" id="addTaskBtn">＋ Add a new task</button></section>
+<section class="section-block badge-section">
+  <div class="section-heading"><div><span class="eyebrow">MY BADGE COLLECTION</span><h2>Weekly badges 🏅</h2></div></div>
+  <p class="muted tiny">Earn a Weekly Bloom by completing all five prayers and every task on each of the seven days from Monday to Sunday. A day needs at least one task.</p>
+  <div class="badge-progress"><span id="badgeWeek"></span><b id="badgeProgress"></b></div>
+  <div class="task-progress"><div id="badgeBar"></div></div>
+  <div id="badgeList" class="badge-list" aria-live="polite"></div>
+</section>
 <section class="section-block little-garden-section">
 <div class="section-heading"><div><span class="eyebrow">A GARDEN JUST FOR ME</span><h2>My Little Garden 🌷</h2><p class="muted tiny">Every prayer and little goal helps a flower bloom.</p></div><div class="garden-count" id="gardenCount">0/10 🌸</div></div>
 <div class="garden-card"><div class="garden-sky">☁️　　　　🦋　　　　☁️</div><div class="flower-grid" id="flowerGrid" aria-live="polite"></div><div class="garden-ground">🌱 🌿 🌱 🌿 🌱 🌿 🌱 🌿 🌱</div></div>
@@ -32,5 +51,14 @@
 <div class="modal-backdrop" id="prayerModal"><section class="modal"><div class="modal-head"><div><span class="eyebrow">A LITTLE PRAYER MEMORY</span><h2 id="prayerModalTitle">Record a prayer 🌷</h2></div><button class="close-btn" data-close="prayerModal">×</button></div><form id="prayerForm"><input type="hidden" id="prayerName"><label>What time did you pray?<input type="time" id="prayerTime" required></label><p class="muted tiny" id="prayerDateHint"></p><div class="modal-actions"><button type="button" class="secondary-btn" data-close="prayerModal">Cancel</button><button type="submit" class="primary-btn">Save prayer 💜</button></div></form></section></div>
 <div class="modal-backdrop" id="taskModal"><section class="modal"><div class="modal-head"><div><span class="eyebrow">A NEW LITTLE GOAL</span><h2>Add a task 🌈</h2></div><button class="close-btn" data-close="taskModal">×</button></div><form id="taskForm"><label>Task name<input id="newTaskName" maxlength="60" placeholder="e.g. Practise drawing" required></label><label>How long? (optional)<input id="newTaskDuration" maxlength="30" placeholder="e.g. 15 minutes"></label><div class="modal-actions"><button type="button" class="secondary-btn" data-close="taskModal">Cancel</button><button type="submit" class="primary-btn">Add task ✨</button></div></form></section></div>
 <div class="toast" id="toast" role="status"></div>
-<script type="module" src="app.js"></script>
+<script>
+  function showJournalStartupError() {
+    document.getElementById('startupNotice').hidden=false;
+    document.getElementById('reloadJournal').onclick=()=>location.reload();
+  }
+  window.addEventListener('error',event=>{
+    if (event.filename && event.filename.includes('journal-v9.js')) showJournalStartupError();
+  });
+</script>
+<script src="./journal-v9.js" onerror="showJournalStartupError()"></script>
 </body></html>
